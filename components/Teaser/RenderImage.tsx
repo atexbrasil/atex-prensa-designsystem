@@ -1,5 +1,5 @@
 import { ImageProps } from 'components/Image/types'
-import { get } from 'lodash'
+import { find, get } from 'lodash'
 import React from 'react'
 
 import ImageElement from '../Image'
@@ -44,6 +44,14 @@ const RenderImage = ({
   if (!image_object) {
     image_object = get(item, 'img', false)
   }
+  const image_list = get(item, 'images', [])
+  const image_from_list = find(image_list, {
+    cid: get(image_object, 'cid', get(image_object, 'contentId', false))
+  }) || get(image_list, '[0]', false)
+  image_object = {
+    ...(image_from_list || {}),
+    ...(image_object || {})
+  }
   // get contentId from props
   let image_contentid = get(image_object, 'contentId', false)
   image_contentid = image_contentid || get(image_object, 'cid', false)
@@ -57,7 +65,25 @@ const RenderImage = ({
     }
   }
   // parse data
-  const image_caption = get(image_object, 'caption', '')
+  const image_caption =
+    get(item, 'img.cap', '') ||
+    get(item, 'image.cap', '') ||
+    get(image_object, 'cap', '') ||
+    get(image_object, 'caption.value', '') ||
+    get(image_object, 'caption', '') ||
+    get(image_from_list, 'cap', '') ||
+    get(image_from_list, 'caption.value', '') ||
+    get(image_from_list, 'caption', '')
+  const image_byline =
+    get(item, 'img.byl', '') ||
+    get(item, 'image.byl', '') ||
+    get(image_object, 'byl', '') ||
+    get(image_object, 'byline.value', '') ||
+    get(image_object, 'byline', '') ||
+    get(image_from_list, 'byl', '') ||
+    get(image_from_list, 'byline.value', '') ||
+    get(image_from_list, 'byline', '')
+  const image_alt = image_caption && image_byline ? `${image_caption} (${image_byline})` : image_caption
   const mobile_dim = get(layout, 'image.dimension[0]', '1x1')
   const desktop_dim = get(layout, 'image.dimension[1]', '1x1')
   const has_fallback_image = get(layout, 'image.fallback_image', false)
@@ -104,7 +130,7 @@ const RenderImage = ({
   const image_props: ImageProps = {
     amp: amp,
     custom_class: custom,
-    title: image_caption,
+    title: image_alt,
     layout_mobile: {
       enabled: image_path_mobile && image_path_mobile != '',
       height: mobile_height,

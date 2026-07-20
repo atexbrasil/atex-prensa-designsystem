@@ -7,13 +7,16 @@ const RenderHtmlImage = (props) => {
   if (props.renderType === 'responsive') {
     return (
       <S.HtmlBackgroundStyled
+        aria-label={props.title}
         className={props.className}
         img_path={props.path}
+        role={props.title ? 'img' : undefined}
       />
     )
   }
   return (
     <S.HtmlImageStyled
+      alt={props.title}
       className={props.className}
       height={props.height}
       src={props.path}
@@ -25,7 +28,8 @@ const RenderHtmlImage = (props) => {
 const HtmlImage = ({
   custom_class,
   layout_desktop,
-  layout_mobile
+  layout_mobile,
+  title
 }: T.ImageHtmlProps) => {
   return (
     <>
@@ -34,6 +38,7 @@ const HtmlImage = ({
           className={`hide_mobile ${custom_class}`}
           renderType={layout_desktop.type}
           path={layout_desktop.path}
+          title={title}
         />
       )}
       {layout_mobile.enabled && (
@@ -41,6 +46,7 @@ const HtmlImage = ({
           className={`hide_desktop ${custom_class}`}
           renderType={layout_mobile.type}
           path={layout_mobile.path}
+          title={title}
         />
       )}
     </>
